@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+*.joblib
+data_files/
+.venv/
+node_modules/
+.svelte-kit/
+build/
+.DS_Store
+*.parquet

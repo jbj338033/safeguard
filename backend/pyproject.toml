@@ -1,0 +1,41 @@
+[project]
+name = "safeguard-backend"
+version = "0.1.0"
+description = "SafeGuard - AI 산재 예방 플랫폼 백엔드"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.34",
+    "sqlalchemy>=2.0",
+    "asyncpg>=0.30",
+    "pgvector>=0.3",
+    "alembic>=1.14",
+    "duckdb>=1.2",
+    "xgboost>=2.1",
+    "scikit-learn>=1.6",
+    "pandas>=2.2",
+    "shap>=0.46",
+    "joblib>=1.4",
+    "openai>=1.68",
+    "httpx>=0.28",
+    "pydantic-settings>=2.7",
+    "python-dotenv>=1.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.25",
+    "ruff>=0.9",
+]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

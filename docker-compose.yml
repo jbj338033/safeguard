@@ -1,0 +1,40 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: safeguard
+      POSTGRES_PASSWORD: safeguard
+      POSTGRES_DB: safeguard
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  backend:
+    build: ./backend
+    ports:
+      - "8000:8000"
+    environment:
+      SAFEGUARD_DATABASE_URL: postgresql+asyncpg://safeguard:safeguard@postgres:5432/safeguard
+    env_file:
+      - ./backend/.env
+    depends_on:
+      - postgres
+
+  web:
+    build: ./web
+    ports:
+      - "3000:3000"
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - backend
+      - web
+
+volumes:
+  pgdata:
