@@ -1,5 +1,9 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.db import get_db
+from app.services.rag import generate_answer
 
 router = APIRouter()
 
@@ -23,13 +27,18 @@ class ChatResponse(BaseModel):
     disclaimer: str
 
 
-DISCLAIMER = (
-    "본 내용은 법률 자문이 아닌 법령 정보 안내이며, "
-    "구체적 사안에 대해서는 변호사 또는 공인노무사와 상담하시기 바랍니다."
-)
-
-
 @router.post("", response_model=ChatResponse)
-async def chat(req: ChatRequest):
-    # TODO: implement RAG pipeline
-    raise NotImplementedError
+async def chat(req: ChatRequest, db: AsyncSession = Depends(get_db)):
+    result = await generate_answer(
+        question=req.message,
+        session=db,
+        industry_code=req.industry_code,
+        worker_count=req.worker_count,
+        region=req.region,
+    )
+
+    return ChatResponse(
+        answer=result["answer"],
+        sources=[Source(**s) for s in result["sources"]],
+        disclaimer=result["disclaimer"],
+    )
