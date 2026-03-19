@@ -1,14 +1,33 @@
+import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.config import settings
 from app.routers import chat, feed, guide, risk
+
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # TODO: load ML model, init DuckDB
+    # DuckDB 초기화
+    from app.data.duckdb_loader import get_connection
+
+    get_connection()
+    logger.info("DuckDB initialized")
+
+    # ML 모델 사전 로딩
+    if Path(settings.model_path).exists():
+        from app.ml.predict import _load_model
+
+        _load_model()
+        logger.info("ML model loaded")
+    else:
+        logger.warning("ML model not found at %s, /api/risk/analyze will fail", settings.model_path)
+
     yield
 
 

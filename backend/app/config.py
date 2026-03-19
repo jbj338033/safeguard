@@ -8,8 +8,12 @@ class Settings(BaseSettings):
     openai_embedding_model: str = "text-embedding-3-large"
     data_dir: str = "./data_files"
     model_path: str = "./app/ml/model.joblib"
-    kosha_api_key: str = ""
-    weather_api_key: str = ""
+    duckdb_path: str = "./data_files/safeguard.duckdb"
+
+    # data.go.kr 공공데이터포털 인증키
+    data_go_kr_key: str = ""
+    # 워크넷 OpenAPI 인증키 (별도 발급: openapi.work.go.kr)
+    worknet_api_key: str = ""
 
     model_config = {"env_file": ".env", "env_prefix": "SAFEGUARD_"}
 
